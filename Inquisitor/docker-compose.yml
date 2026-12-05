@@ -1,0 +1,23 @@
+services:
+  server:
+    build: ./server/
+    container_name: ftp-server
+    hostname: ftp-inq-server
+    networks:
+      inquisitor_network:
+        ipv4_address: 192.168.0.12
+
+  client:
+    image: ubuntu:24.04
+    container_name: ftp-client
+    tty: true
+    networks:
+      inquisitor_network:
+        ipv4_address: 192.168.0.10
+
+networks:
+  inquisitor_network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 192.168.0.0/24
