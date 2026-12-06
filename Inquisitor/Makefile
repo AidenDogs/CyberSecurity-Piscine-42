@@ -6,10 +6,10 @@ SRC = 	main.cpp \
 
 CC = c++
 
-all: $(NAME) up
+all: $(NAME) #up
 
 $(NAME): $(SRC)
-	$(CC) $^ -o $(NAME)
+	$(CC) $^ -o $(NAME) -lpcap
 
 fclean: clean
 		rm -rf $(NAME)
