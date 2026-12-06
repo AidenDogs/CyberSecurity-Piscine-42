@@ -4,28 +4,22 @@
 #include <signal.h>
 #include <stdbool.h>
 
-static volatile sig_atomic_t running = 1;
-
-void handle_signal(int sig)
-{
-	(void)sig;
-	running = 0;
-}
-
 void start(char **argv)
 {
 	//char **toProtect;
 	(void)argv;
-	signal(SIGTERM, handle_signal);
-	signal(SIGINT, handle_signal);
-
-	while (running)
+	while (1)
 	{
-		printf("Daemon is running...\n");
-		sleep(5);
+		//TODO: Insert daemon code here.
+		syslog (LOG_NOTICE, "Iron dome daemon started.");
+		sleep (20);
+		break;
 	}
 
-	printf("Daemon stopping...\n");
+	syslog (LOG_NOTICE, "Iron dome daemon terminated.");
+	closelog();
+
+	return EXIT_SUCCESS;
 }
 
 static void checkArgError(int argc)
@@ -33,7 +27,6 @@ static void checkArgError(int argc)
 	if (argc < 2)
 	{
 		printError("Invalid number of argument\n");
-		//displayUsage();
 		exit(1);
 	}
 
@@ -61,8 +54,23 @@ static void checkArgError(int argc)
 int main (int argc, char **argv)
 {
 	checkArgError(argc);
-	if (istalling(argv) == 0)
+	if (hasFlag(argv, "--install") == 0)
+	{
+		if (install() != 0)
+			return (1);
 		return (0);
+	}
+
+	if (hasFlag(argv, "--uninstall") == 0)
+	{
+		if (uninstall() != 0)
+			return (1);
+		return (0);
+	}
+
+	if (daemonize() == -1)
+		return (1);
+
 	start(argv);
 	return (0);
 }
